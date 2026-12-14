@@ -1,0 +1,27 @@
+@font-face {
+  font-family: "Noto Serif Hebrew";
+  src: url("./noto-serif-hebrew.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Hebrew";
+  src: url("./noto-sans-hebrew.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Dorian";
+  src: url("./DorianCLM-BookItalic.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Dana Yad";
+  src: url("./DanaYadAlefAlefAlef-Normal.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gveret Levin";
+  src: url("./Gveret Levin AlefAlefAlef Regular.ttf") format("truetype");
+  font-display: swap;
+}

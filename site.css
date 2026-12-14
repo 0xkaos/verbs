@@ -1,0 +1,72 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("fonts/dm-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f5f8fc;
+  --surface: #fcfdff;
+  --surface-strong: #fff;
+  --ink: #172231;
+  --muted: #52647c;
+  --line: #d8e1ec;
+  --line-strong: #a6b7ca;
+  --primary: #075fa2;
+  --primary-soft: #dcebf8;
+  --root: #075fa2;
+  --root-soft: #e2edf7;
+  --focus: #0964a8;
+  --danger: #963838;
+  --danger-soft: #f9e3e6;
+  --success: #19634f;
+  --success-soft: #e0f1ed;
+  --radius: 8px;
+  --sans-font: "DM Sans", system-ui, sans-serif;
+}
+
+:root[data-theme="dark"], body.dark {
+  color-scheme: dark;
+  --paper: #10151d;
+  --surface: #141a24;
+  --surface-strong: #19212d;
+  --ink: #edf3fb;
+  --muted: #a1adbf;
+  --line: #344052;
+  --line-strong: #586b83;
+  --primary: #8fd0ff;
+  --primary-soft: #1e3246;
+  --root: #8fd0ff;
+  --root-soft: #203040;
+  --focus: #9fd8ff;
+  --danger: #ffb6c2;
+  --danger-soft: #392832;
+  --success: #9fdbc8;
+  --success-soft: #1c342e;
+}
+
+.site-header { box-sizing: border-box; width: 100%; font-family: var(--sans-font); color: var(--ink); position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-header__inner { width: min(1180px, calc(100% - 32px)); min-height: 68px; margin: 0 auto; display: flex; align-items: center; gap: clamp(16px, 3vw, 44px); }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; }
+.brand img { display: block; flex: none; }
+.brand strong { font-size: 1.15rem; letter-spacing: -.045em; }
+.site-nav { display: flex; align-self: stretch; align-items: stretch; gap: clamp(12px, 2vw, 26px); }
+.site-nav a { display: flex; align-items: center; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: .92rem; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); border-color: var(--primary); }
+.site-header :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.site-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.site-tool { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); font: 600 .82rem/1.3 var(--sans-font); cursor: pointer; text-decoration: none; }
+.site-tool:hover { border-color: var(--line-strong); }
+.site-tool[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); }
+
+@media (max-width: 760px) {
+  .site-header { position: static; }
+  .site-header__inner { min-height: 0; flex-wrap: wrap; gap: 6px 16px; padding-block: 8px; }
+  .site-nav { flex-wrap: wrap; min-height: 36px; }
+}
+@media (max-width: 620px) {
+  .site-nav { order: 1; width: 100%; gap: 20px; }
+  .site-header__inner { width: calc(100% - 24px); }
+}

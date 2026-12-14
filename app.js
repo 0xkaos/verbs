@@ -1,4 +1,4 @@
-"use strict";
+import { setupStudyFont } from "./fonts/study-fonts.mjs";
 
 const DATA_URL = "verbs.canonical.json";
 const BINYAN_ORDER = ["Paal", "Nifal", "Piel", "Pual", "Hifil", "Hufal", "Hitpael"];
@@ -17,20 +17,6 @@ const PRONOUN_ORDER = {
   imperative: ["אתה", "את", "אתם", "אתן"],
   infinitive: [""],
 };
-const HEBREW_FONTS = {
-  NotoSerif: '"Noto Serif Hebrew", "Times New Roman", serif',
-  NotoSans: '"Noto Sans Hebrew", Arial, sans-serif',
-  FrankRuehl: '"Frank Ruehl", "Noto Serif Hebrew", serif',
-  Dorian: '"Dorian", "Noto Serif Hebrew", serif',
-  KtavYad: '"Ktav Yad", "Noto Serif Hebrew", cursive',
-  DanaYad: '"Dana Yad", "Noto Serif Hebrew", cursive',
-  GveretLevin: '"Gveret Levin", "Noto Serif Hebrew", cursive',
-  NotoRashi: '"Noto Rashi Hebrew", "Noto Serif Hebrew", serif',
-  KetefHinnom: '"Ketef Hinnom", "Noto Serif Hebrew", serif',
-  PaleoHebrew: '"Paleo Hebrew", "Noto Serif Hebrew", serif',
-  ProtoSinaitic: '"Proto Sinaitic", "Noto Serif Hebrew", serif',
-};
-
 const state = {
   verbs: {}, entries: [], roots: [], selectedRoot: null,
   selectedBinyan: null, selectedKey: null, tense: "present", searchIndex: 0,
@@ -69,7 +55,7 @@ function cacheElements() {
     "voice-select", "hebrew-font-select", "size-target",
     "table-note", "examples-section", "examples-list", "notes-section", "notes-text",
     "binyanim-section", "binyanim-body", "related-section", "related-list",
-    "similar-section", "similar-list", "idioms-section", "idioms-list", "theme-toggle",
+    "similar-section", "similar-list", "idioms-section", "idioms-list",
     "highlight-toggle", "font-decrease", "font-increase", "example-popover",
   ];
   for (const id of ids) elements[toCamel(id)] = document.getElementById(id);
@@ -80,11 +66,6 @@ function toCamel(value) {
 }
 
 function restorePreferences() {
-  const storedTheme = localStorage.getItem("verb-atlas-theme");
-  const dark = storedTheme === "dark" || (!storedTheme && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.body.classList.toggle("dark", dark);
-  elements.themeToggle.setAttribute("aria-pressed", String(dark));
-
   const highlights = localStorage.getItem("verb-atlas-highlights") !== "false";
   document.body.classList.toggle("no-root-highlights", !highlights);
   elements.highlightToggle.setAttribute("aria-pressed", String(highlights));
@@ -93,9 +74,7 @@ function restorePreferences() {
   const hebrewScale = clamp(Number(localStorage.getItem("verb-atlas-hebrew-scale")) || 1, .8, 1.35);
   document.documentElement.style.setProperty("--font-scale", pageScale);
   document.documentElement.style.setProperty("--hebrew-scale", hebrewScale);
-  const font = localStorage.getItem("verb-atlas-hebrew-font") || "NotoSerif";
-  elements.hebrewFontSelect.value = HEBREW_FONTS[font] ? font : "NotoSerif";
-  applyHebrewFont(elements.hebrewFontSelect.value);
+  setupStudyFont(elements.hebrewFontSelect, "verb-atlas-hebrew-font");
   state.sizeTarget = localStorage.getItem("verb-atlas-size-target") === "page" ? "page" : "hebrew";
   elements.sizeTarget.value = state.sizeTarget;
   updateSizeControls();
@@ -124,12 +103,6 @@ function bindGlobalEvents() {
         !event.target.closest(".example-button")) closePopover();
   });
 
-  elements.themeToggle.addEventListener("click", () => {
-    const dark = !document.body.classList.contains("dark");
-    document.body.classList.toggle("dark", dark);
-    elements.themeToggle.setAttribute("aria-pressed", String(dark));
-    localStorage.setItem("verb-atlas-theme", dark ? "dark" : "light");
-  });
   elements.highlightToggle.addEventListener("click", () => {
     const enabled = document.body.classList.contains("no-root-highlights");
     document.body.classList.toggle("no-root-highlights", !enabled);
@@ -138,10 +111,6 @@ function bindGlobalEvents() {
   });
   elements.fontDecrease.addEventListener("click", () => adjustScale(-.05));
   elements.fontIncrease.addEventListener("click", () => adjustScale(.05));
-  elements.hebrewFontSelect.addEventListener("change", () => {
-    applyHebrewFont(elements.hebrewFontSelect.value);
-    localStorage.setItem("verb-atlas-hebrew-font", elements.hebrewFontSelect.value);
-  });
   elements.sizeTarget.addEventListener("change", () => {
     state.sizeTarget = elements.sizeTarget.value;
     localStorage.setItem("verb-atlas-size-target", state.sizeTarget);
@@ -248,6 +217,8 @@ function renderBinyanTabs(entries) {
   for (const binyan of availableBinyanim(entries)) {
     const button = makeButton("tab-button", `${binyan} `);
     const hebrew = document.createElement("small");
+    button.dir = "ltr";
+    hebrew.lang = "he";
     hebrew.dir = "rtl";
     hebrew.textContent = BINYAN_HEBREW[binyan] || "";
     button.append(hebrew);
@@ -267,7 +238,15 @@ function renderLemmaTabs(entries) {
   elements.lemmaTabs.hidden = choices.length < 2;
   elements.lemmaTabs.replaceChildren();
   for (const { key, verb } of choices) {
-    const button = makeButton("lemma-button", `${verb.infinitive} · ${(verb.meaning || []).join(", ")}`);
+    const button = makeButton("lemma-button", "");
+    const infinitive = document.createElement("bdi");
+    infinitive.lang = "he";
+    infinitive.dir = "rtl";
+    infinitive.textContent = verb.infinitive;
+    const meaning = document.createElement("bdi");
+    meaning.dir = "ltr";
+    meaning.textContent = (verb.meaning || []).join(", ");
+    button.append(infinitive, " · ", meaning);
     button.classList.toggle("active", key === state.selectedKey);
     button.addEventListener("click", () => { state.selectedKey = key; renderVerb(); });
     elements.lemmaTabs.append(button);
@@ -381,6 +360,7 @@ function appendCell(row, text, className = "", direction = "") {
   const cell = document.createElement("td");
   cell.className = className;
   if (direction) cell.dir = direction;
+  if (direction === "rtl") cell.lang = "he";
   cell.textContent = text;
   row.append(cell);
   return cell;
@@ -406,6 +386,7 @@ function renderExamples(examples) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "example__hebrew text-audio";
+      button.lang = "he";
       button.dir = "rtl";
       button.textContent = example.hebrew;
       button.setAttribute("aria-label", `Play example: ${example.hebrew}`);
@@ -465,6 +446,7 @@ function appendParagraph(parent, text, className, direction = "") {
   const paragraph = document.createElement("p");
   paragraph.className = className;
   if (direction) paragraph.dir = direction;
+  if (direction === "rtl") paragraph.lang = "he";
   paragraph.textContent = text;
   parent.append(paragraph);
 }
@@ -490,7 +472,7 @@ function renderSearchResults(query = "") {
     button.className = "search-result";
     button.setAttribute("role", "option");
     button.classList.toggle("active", index === state.searchIndex);
-    button.innerHTML = `<span class="search-result__root" dir="rtl">${escapeHTML(displayRoot(record.entries[0].verb.root))}</span><span class="search-result__meaning">${escapeHTML(rootSummary(record.entries))}</span><span class="search-result__count">${record.entries.length} ${record.entries.length === 1 ? "verb" : "verbs"}</span>`;
+    button.innerHTML = `<span class="search-result__root" lang="he" dir="rtl">${escapeHTML(displayRoot(record.entries[0].verb.root))}</span><span class="search-result__meaning">${escapeHTML(rootSummary(record.entries))}</span><span class="search-result__count">${record.entries.length} ${record.entries.length === 1 ? "verb" : "verbs"}</span>`;
     button.addEventListener("click", () => selectRoot(record.root));
     elements.rootResults.append(button);
   });
@@ -570,10 +552,6 @@ function adjustScale(amount) {
   const next = clamp(Math.round((current + amount) * 100) / 100, ...limits);
   document.documentElement.style.setProperty(property, next);
   localStorage.setItem(storage, String(next));
-}
-
-function applyHebrewFont(name) {
-  document.documentElement.style.setProperty("--hebrew-font", HEBREW_FONTS[name] || HEBREW_FONTS.NotoSerif);
 }
 
 function updateSizeControls() {

@@ -39,3 +39,9 @@ instructions are under `audio-generation/`.
 - no standalone invented Hufal infinitives
 - an example sentence and English translation for all 4,564 conjugation rows
 - selectable Tamar and Doron audio for every conjugation and example sentence
+
+## Hebrew study fonts
+
+The five menu entries and their font files live in `fonts/`. After changing the set, run `python3 tools/sync-study-fonts.py` with the Stories and Phrases checkouts beside Verbs, then build the affected apps. Each site serves its own files, including the original script fonts. Flashcards maintains its separate collection.
+
+The suite palette, header styles, theme switch, and outlined icon are maintained in `site.css`, `theme.js`, and `favicon.svg`. Run `python3 tools/sync-site-style.py` to copy these assets to Flashcards, Phrases, Stories, and Launcher. Each site serves its own copy.
